@@ -1,6 +1,7 @@
 # Cleaning Rota Generator
 
 Small Express app that lets the Homes Hosted team download a colour‑coded cleaning calendar for the next 30 days. It fetches live reservation data from the Smoobu API, arranges each property’s checkout window, and produces an Excel workbook that cleaners can follow.
+Software created for the Homes Hosted property management team to turn the channel manager’s (Smoobu) reservation data into monthly cleaning rotas.
 
 ## How it works
 - `src/rota.js` calls `https://login.smoobu.com/api/reservations`, filters the apartments you manage, and places their departure windows into a matrix of dates versus properties.
@@ -25,4 +26,3 @@ Small Express app that lets the Homes Hosted team download a colour‑coded clea
 - Generated Excel files and the `rotas/` directory stay untracked to avoid leaking guest data.
 - `env.sample` documents every required secret—update it whenever the server needs new configuration.
 - Use `npm audit` occasionally to keep dependencies (`axios`, `dayjs`, `exceljs`, `express`) patched.
-
