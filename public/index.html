@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cleaning Rota Generator</title>
+  <style>
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; background: #f8f9fb;
+      font-family: "Segoe UI", Calibri, sans-serif;
+    }
+    .logo { max-width: 200px; margin-bottom: 40px; }
+    button {
+      background: black; color: white; border: none; padding: 14px 28px;
+      border-radius: 6px; font-size: 1rem; cursor: pointer; transition: background 0.3s;
+    }
+    button:hover { background: #0056b3; }
+    button:active { background: #004085; }
+    #status { margin-top: 16px; font-size: 1rem; color: #28a745; display: none; }
+  </style>
+</head>
+<body>
+  <img src="SVG/Asset 1.svg" alt="Logo" class="logo" />
+
+  <div style="margin-bottom: 20px;">
+    <label for="month-select" style="display: block; margin-bottom: 8px; font-weight: bold;">Select Month:</label>
+    <select id="month-select" style="padding: 8px 12px; border-radius: 4px; border: 1px solid #ccc; font-size: 1rem; min-width: 200px;">
+      <option value="">Choose a month...</option>
+    </select>
+  </div>
+
+  <button id="generate-btn">Generate Cleaning Rota</button>
+  <div id="status">Cleaning Rota Generated</div>
+
+  <script>
+    // Populate month dropdown
+    function populateMonthDropdown() {
+      const monthSelect = document.getElementById("month-select");
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      
+      const currentYear = new Date().getFullYear();
+      const currentMonth = new Date().getMonth();
+      
+      // Add current month and next 11 months
+      for (let i = 0; i < 12; i++) {
+        const monthIndex = (currentMonth + i) % 12;
+        const year = currentYear + Math.floor((currentMonth + i) / 12);
+        const option = document.createElement("option");
+        option.value = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+        option.textContent = `${months[monthIndex]} ${year}`;
+        monthSelect.appendChild(option);
+      }
+      
+      // Set current month as default
+      monthSelect.value = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+    }
+
+    // Initialize dropdown when page loads
+    populateMonthDropdown();
+
+    document.getElementById("generate-btn").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      const monthSelect = document.getElementById("month-select");
+      
+      if (!monthSelect.value) {
+        alert("Please select a month first!");
+        return;
+      }
+      
+      status.style.display = "none";
+
+      const res = await fetch("/generate", { 
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ month: monthSelect.value })
+      });
+      
+      if (res.ok) {
+        status.style.display = "block";
+        // Trigger download
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Cleaning_Calendar_${monthSelect.value}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } else {
+        alert("Failed to generate rota. Please try again.");
+      }
+    });
+  </script>
+</body>
+</html>

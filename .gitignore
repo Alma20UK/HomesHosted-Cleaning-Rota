@@ -1,0 +1,8 @@
+node_modules/
+rotas/
+.env
+.env.*
+*.log
+*.xlsx
+.DS_Store
+
